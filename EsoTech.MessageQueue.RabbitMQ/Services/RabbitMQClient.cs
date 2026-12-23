@@ -22,15 +22,15 @@ namespace EsoTech.MessageQueue.RabbitMQ.Services
         private readonly ILogger<RabbitMQClient> _logger;
 
         private IConnection? _connection;
-        private readonly object _connectionLock = new object();
+        private readonly SemaphoreSlim _recreateConnectionLock = new SemaphoreSlim(1);
         private Task<IConnection> _connectionTask;
 
-        public RabbitMQClient(RabbitMqManagement rabbitMqManager, IOptions<RabbitMQConfiguration> options, ILogger<RabbitMQClient> logger)
+        public RabbitMQClient(RabbitMqManagement rabbitMqManager, IOptions<RabbitMQConfiguration> options, ILogger<RabbitMQClient> logger, ILoggerFactory loggerFactory)
         {
             _connectionConfiguration = options.Value.Connection;
             _virtualHost = _connectionConfiguration.VirtualHost;
             _rabbitMqManager = rabbitMqManager;
-            _channelsPool = new ChannelsPool(options.Value.SendersPool);
+            _channelsPool = new ChannelsPool(options.Value.SendersPool, loggerFactory.CreateLogger<ChannelsPool>());
             _broadcastQueueExpiration = options.Value.BroadcastQueueExpiration;
             _logger = logger;
 
@@ -41,6 +41,9 @@ namespace EsoTech.MessageQueue.RabbitMQ.Services
                 UserName = _connectionConfiguration.User ?? throw new ArgumentException($"{nameof(options.Value.Connection)}.{nameof(_connectionConfiguration.User)} is not configured"),
                 Password = _connectionConfiguration.Password ?? throw new ArgumentException($"{nameof(options.Value.Connection)}.{nameof(_connectionConfiguration.Password)} is not configured"),
                 VirtualHost = _connectionConfiguration.VirtualHost,
+                // We have own recovery mechanism
+                AutomaticRecoveryEnabled = false,
+                TopologyRecoveryEnabled = false,
             };
             if (_connectionConfiguration.UseSsl)
             {
@@ -62,10 +65,10 @@ namespace EsoTech.MessageQueue.RabbitMQ.Services
                 }
             }
 
-            _connectionTask = _factory.CreateConnectionAsync();
+            _connectionTask = CreateConnection();
         }
 
-        private async Task<IConnection> GetConnection()
+        internal async Task<IConnection> GetConnection()
         {
             var connection = _connection;
             if (connection?.IsOpen == true)
@@ -76,23 +79,46 @@ namespace EsoTech.MessageQueue.RabbitMQ.Services
             {
                 connection = await connectionTask;
             }
-            catch (BrokerUnreachableException ex)
+            catch
             {
-                _logger.LogError(ex, "Brocker unreachable, reacrating...");
-                connection = null;
+                var _ = RecreateConnection(connectionTask);
+                throw;
             }
 
-            if (connection == null || !connection.IsOpen)
+            if (!connection.IsOpen)
+            {
+                connection = await RecreateConnection(connectionTask);
+            }
+
+            return connection;
+        }
+
+        internal Task<IConnection> RecreateConnection() => RecreateConnection(_connectionTask);
+
+        private async Task<IConnection> CreateConnection()
+        {
+            _connection = await _factory.CreateConnectionAsync();
+            return _connection;
+        }
+
+        private async Task<IConnection> RecreateConnection(Task<IConnection> connectionTask)
+        {
+            await _recreateConnectionLock.WaitAsync();
+            try
             {
                 if (connectionTask == _connectionTask)
-                    lock (_connectionLock)
-                        if (connectionTask == _connectionTask)
-                            _connectionTask = _factory.CreateConnectionAsync();
+                {
+                    var cleanupTask = _connection?.DisposeAsync().AsTask() ?? Task.CompletedTask;
+                    _connectionTask = CreateConnection();
+                    await cleanupTask;
+                }
 
-                connection = await _connectionTask;
+                return await _connectionTask;
             }
-
-            return _connection = connection;
+            finally
+            {
+                _recreateConnectionLock.Release();
+            }
         }
 
         public async Task<IChannel> CreateChannel()
@@ -103,6 +129,7 @@ namespace EsoTech.MessageQueue.RabbitMQ.Services
             }
             catch (OperationInterruptedException ex) when (ex.Message.Contains($"NOT_ALLOWED - vhost {_virtualHost} not found"))
             {
+                _logger.LogWarning(ex, "Virtual host {VirtualHost} not found, creating it", _virtualHost);
                 await _rabbitMqManager.CreateVirtualHost(default);
                 return await CreateChannel();
             }
@@ -112,17 +139,20 @@ namespace EsoTech.MessageQueue.RabbitMQ.Services
 
         public async ValueTask DisposeAsync()
         {
-            await _channelsPool.DisposeAsync();
-            IConnection? connection = null;
             try
             {
-                connection = await GetConnection();
+                await _channelsPool.DisposeAsync();
+                var connection = await _connectionTask;
+                await connection.DisposeAsync();
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during getting connection from disposal");
             }
-            await (connection?.DisposeAsync() ?? default);
+            finally
+            {
+                _recreateConnectionLock.Dispose();
+            }
         }
 
         public Task CreateTopic(IChannel channel, string topicName, CancellationToken cancellationToken) =>

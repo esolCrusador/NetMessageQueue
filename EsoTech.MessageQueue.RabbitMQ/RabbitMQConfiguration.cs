@@ -15,6 +15,7 @@ namespace EsoTech.MessageQueue.RabbitMQ
         public int MaxDeliveryCount { get; set; } = 20;
         public string? InstanceId { get; set; }
         public TimeSpan BroadcastQueueExpiration { get; set; } = TimeSpan.FromMinutes(5);
+        public TimeSpan[] SendingRetries { get; set; } = [TimeSpan.FromMilliseconds(100), TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3)];
     }
     public class RabbitMQConnectionConfiguration
     {

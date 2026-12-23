@@ -1,4 +1,5 @@
-﻿using RabbitMQ.Client;
+﻿using Microsoft.Extensions.Logging;
+using RabbitMQ.Client;
 using System;
 using System.Collections.Concurrent;
 using System.Threading;
@@ -11,14 +12,16 @@ namespace EsoTech.MessageQueue.RabbitMQ.Services
         private readonly int _senderPool;
         private readonly ConcurrentBag<ChannelLock> _channels;
         private readonly SemaphoreSlim _channelsLock;
+        private readonly ILogger<ChannelsPool>? _logger;
         private bool _disposed;
         private int _createdChannels;
 
-        public ChannelsPool(int sendersPoolSize)
+        public ChannelsPool(int sendersPoolSize, ILogger<ChannelsPool>? logger = null)
         {
             _channels = [];
             _channelsLock = new(sendersPoolSize);
             _senderPool = sendersPoolSize;
+            _logger = logger;
         }
 
         public async ValueTask DisposeAsync()
@@ -39,7 +42,18 @@ namespace EsoTech.MessageQueue.RabbitMQ.Services
                 {
                     if (!channel.Channel.IsOpen)
                     {
-                        await channel.DisposeAsync();
+                        // Evict the dead channel directly: disposing the ChannelLock would go through
+                        // ReleaseChannel and release the permit this capture still owns (Tipster #33 pool semantics).
+                        Interlocked.Decrement(ref _createdChannels);
+                        try
+                        {
+                            await channel.Channel.DisposeAsync();
+                        }
+                        catch (Exception ex)
+                        {
+                            // Evicting a dead channel must not fail the capture.
+                            _logger?.LogWarning(ex, "Failed to dispose closed sender channel while evicting it from the pool");
+                        }
                     }
                     else
                     {
@@ -52,7 +66,18 @@ namespace EsoTech.MessageQueue.RabbitMQ.Services
                     if (Interlocked.Increment(ref _createdChannels) > _senderPool)
                         Interlocked.Decrement(ref _createdChannels);
                     else
-                        return new ChannelLock(await createChannel(), this);
+                        try
+                        {
+                            return new ChannelLock(await createChannel(), this);
+                        }
+                        catch
+                        {
+                            Interlocked.Decrement(ref _createdChannels);
+                            // No channel was handed out, so the permit taken above must go back to the pool.
+                            if (!_disposed)
+                                _channelsLock.Release();
+                            throw;
+                        }
                 }
             }
         }

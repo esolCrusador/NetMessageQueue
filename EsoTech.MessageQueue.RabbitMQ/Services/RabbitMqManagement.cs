@@ -12,6 +12,7 @@ using System.Text.RegularExpressions;
 using System.Net.Http.Json;
 using EsoTech.MessageQueue.RabbitMQ.Models;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace EsoTech.MessageQueue.RabbitMQ.Services
 {
@@ -84,6 +85,27 @@ namespace EsoTech.MessageQueue.RabbitMQ.Services
         public async Task<IReadOnlyCollection<RabbitMQQueue>> GetQueueStats(string regexp, CancellationToken cancellationToken)
         {
             return await GetAllItems<RabbitMQQueue>($"api/queues/{Uri.EscapeDataString(_virtualHost)}?page={{0}}&page_size=100&name={regexp}&use_regex=true&pagination=true", cancellationToken);
+        }
+
+        public async Task<IReadOnlyCollection<string>> GetOpenConnectionNames(CancellationToken cancellationToken)
+        {
+            using var response = await HttpClient.GetAsync("api/connections", cancellationToken);
+            await ConvertErrors(response);
+
+            var connections = await response.Content.ReadFromJsonAsync<List<RabbitMQConnection>>(cancellationToken);
+            return connections?
+                .Where(c => c.Name != null && c.Vhost == _virtualHost)
+                .Select(c => c.Name!)
+                .ToList() ?? [];
+        }
+
+        public async Task<int> GetOpenConnectionsCount(CancellationToken cancellationToken) =>
+            (await GetOpenConnectionNames(cancellationToken)).Count;
+
+        private class RabbitMQConnection
+        {
+            [JsonPropertyName("name")] public string? Name { get; set; }
+            [JsonPropertyName("vhost")] public string? Vhost { get; set; }
         }
 
         private async Task<IReadOnlyCollection<TItem>> GetAllItems<TItem>(string url, CancellationToken cancellationToken)

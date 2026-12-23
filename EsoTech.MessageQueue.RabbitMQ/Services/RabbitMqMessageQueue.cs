@@ -1,5 +1,6 @@
 ﻿using EsoTech.MessageQueue.Abstractions;
 using EsoTech.MessageQueue.RabbitMQ.Serialization;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using RabbitMQ.Client;
 using System;
@@ -20,12 +21,13 @@ namespace EsoTech.MessageQueue.RabbitMQ.Services
         private readonly RabbitMQConfiguration _options;
         private readonly NamingConvention _namingConvention;
         private readonly MessageSerializer _messageSerializer;
+        private readonly ILogger<RabbitMqMessageQueue> _logger;
 
         private readonly ConcurrentDictionary<Type, string> _topicNames = new();
         private readonly ConcurrentDictionary<Type, string> _routingKeys = new();
         private readonly ConcurrentDictionary<Type, string> _queueNames = new();
 
-        public RabbitMqMessageQueue(RabbitMqQueueFactory rabbitMqQueueFactory, RabbitMQClient rabbitMQClient, RabbitMqManagement rabbitMqManager, IOptions<RabbitMQConfiguration> options, NamingConvention namingConvention, MessageSerializer messageSerializer)
+        public RabbitMqMessageQueue(RabbitMqQueueFactory rabbitMqQueueFactory, RabbitMQClient rabbitMQClient, RabbitMqManagement rabbitMqManager, IOptions<RabbitMQConfiguration> options, NamingConvention namingConvention, MessageSerializer messageSerializer, ILogger<RabbitMqMessageQueue> logger)
         {
             _rabbitMqQueueFactory = rabbitMqQueueFactory;
             _rabbitMQClient = rabbitMQClient;
@@ -33,6 +35,7 @@ namespace EsoTech.MessageQueue.RabbitMQ.Services
             _options = options.Value;
             _namingConvention = namingConvention;
             _messageSerializer = messageSerializer;
+            _logger = logger;
         }
 
         public async Task SendEvent(object eventMessage, TimeSpan? delay = null)
@@ -96,11 +99,7 @@ namespace EsoTech.MessageQueue.RabbitMQ.Services
             var messageType = message.GetType();
             var routingKey = _routingKeys.GetOrAdd(messageType, _namingConvention.GetRoutingKey);
 
-            await using var channelLock = await _rabbitMQClient.CaptureSenderChannel();
-            var channel = channelLock.Channel;
-
-            await channel.BasicPublishAsync(destanation, routingKey, true,
-            new BasicProperties
+            var properties = new BasicProperties
             {
                 CorrelationId = Guid.NewGuid().ToString(),
                 ContentType = "application/json",
@@ -108,15 +107,45 @@ namespace EsoTech.MessageQueue.RabbitMQ.Services
                 {
                     [NamingConvention.RediliveryCountHeader] = "0"
                 }
-            },
-            _messageSerializer.Serialize(new Message
+            };
+            var body = _messageSerializer.Serialize(new Message
             {
                 MessageId = Guid.NewGuid().ToString("n"),
                 PayloadTypeName = messageType.AssemblyQualifiedName,
                 Payload = message,
                 TimestampInTicks = DateTimeOffset.UtcNow.Ticks
-            }),
-            cancellationToken);
+            });
+
+            // Retry with a freshly captured sender channel per attempt: a channel captured before a
+            // connection drop is dead, so reusing it (or returning it to the pool and re-taking it) would
+            // just fail again. Trade-off (same as Tipster): a publish that succeeded broker-side but threw
+            // client-side can be duplicated; there is no publisher confirm / idempotency key here.
+            var retries = _options.SendingRetries ?? Array.Empty<TimeSpan>();
+            for (int attempt = 0; attempt <= retries.Length; attempt++)
+            {
+                ChannelsPool.ChannelLock? channelLock = null;
+                try
+                {
+                    channelLock = await _rabbitMQClient.CaptureSenderChannel();
+
+                    await channelLock.Channel.BasicPublishAsync(destanation, routingKey, true, properties, body, cancellationToken);
+
+                    break;
+                }
+                catch (Exception ex) when (attempt < retries.Length)
+                {
+                    await (channelLock?.DisposeAsync() ?? default);
+                    channelLock = null;
+
+                    _logger.LogError(ex, "Failed to publish message, retrying...");
+
+                    await Task.Delay(retries[attempt], cancellationToken);
+                }
+                finally
+                {
+                    await (channelLock?.DisposeAsync() ?? default);
+                }
+            }
         }
 
         public Task<int> RepublishErrorQueues(string? filter, CancellationToken cancellationToken) =>
