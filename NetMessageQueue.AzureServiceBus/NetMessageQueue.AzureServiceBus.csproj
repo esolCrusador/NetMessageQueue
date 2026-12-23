@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net8.0;net10.0;net11.0</TargetFrameworks>
+    <PackageId>NetMessageQueue.AzureServiceBus</PackageId>
+    <Description>Azure Service Bus provider for NetMessageQueue: topic/subscription topology, event and command handlers, sessions and management operations.</Description>
+    <PackageTags>azure-service-bus;azure;messaging;message-queue;dotnet;csharp</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NetMessageQueue\NetMessageQueue.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.20.1" />
+  </ItemGroup>
+
+</Project>

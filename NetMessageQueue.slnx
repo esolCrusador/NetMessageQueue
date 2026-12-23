@@ -1,0 +1,8 @@
+﻿<Solution>
+  <Project Path="NetMessageQueue.Abstractions/NetMessageQueue.Abstractions.csproj" />
+  <Project Path="NetMessageQueue.AzureServiceBus/NetMessageQueue.AzureServiceBus.csproj" />
+  <Project Path="NetMessageQueue.RabbitMQ/NetMessageQueue.RabbitMQ.csproj" />
+  <Project Path="NetMessageQueue.Testing/NetMessageQueue.Testing.csproj" />
+  <Project Path="NetMessageQueue.Tests/NetMessageQueue.Tests.csproj" />
+  <Project Path="NetMessageQueue/NetMessageQueue.csproj" />
+</Solution>
