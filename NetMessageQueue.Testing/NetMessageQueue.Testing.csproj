@@ -13,8 +13,16 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\NetMessageQueue.Abstractions\NetMessageQueue.Abstractions.csproj" />
-    <ProjectReference Include="..\NetMessageQueue\NetMessageQueue.csproj" />
+    <!-- Depends on the bundle package, which carries the Abstractions + core assemblies.
+         The private references give this project its compile-time assemblies without
+         generating package dependencies on the unpublished core projects. -->
+    <ProjectReference Include="..\NetMessageQueue.RabbitMQ\NetMessageQueue.RabbitMQ.csproj" />
+    <ProjectReference Include="..\NetMessageQueue.Abstractions\NetMessageQueue.Abstractions.csproj">
+      <PrivateAssets>all</PrivateAssets>
+    </ProjectReference>
+    <ProjectReference Include="..\NetMessageQueue\NetMessageQueue.csproj">
+      <PrivateAssets>all</PrivateAssets>
+    </ProjectReference>
   </ItemGroup>
 
 </Project>

@@ -6,6 +6,8 @@
     <PackageId>NetMessageQueue</PackageId>
     <Description>Core NetMessageQueue runtime: message dispatch, sessions, retry/dead-letter handling and provider bootstrapping over NetMessageQueue.Abstractions.</Description>
     <PackageTags>messaging;message-queue;dotnet;csharp;core</PackageTags>
+    <!-- Not published separately: this assembly ships inside the NetMessageQueue.RabbitMQ bundle package. -->
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>

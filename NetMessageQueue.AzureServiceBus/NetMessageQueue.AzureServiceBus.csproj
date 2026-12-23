@@ -5,6 +5,8 @@
     <PackageId>NetMessageQueue.AzureServiceBus</PackageId>
     <Description>Azure Service Bus provider for NetMessageQueue: topic/subscription topology, event and command handlers, sessions and management operations.</Description>
     <PackageTags>azure-service-bus;azure;messaging;message-queue;dotnet;csharp</PackageTags>
+    <!-- Source-only for now: not published to NuGet in 2.2.1 (the published packages are the RabbitMQ bundle and Testing). -->
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>

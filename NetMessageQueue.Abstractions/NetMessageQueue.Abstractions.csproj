@@ -6,6 +6,8 @@
     <PackageId>NetMessageQueue.Abstractions</PackageId>
     <Description>Core messaging abstractions (IMessageQueue, message handlers and sessions) shared by all NetMessageQueue providers.</Description>
     <PackageTags>messaging;message-queue;dotnet;csharp;abstractions</PackageTags>
+    <!-- Not published separately: this assembly ships inside the NetMessageQueue.RabbitMQ bundle package. -->
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>

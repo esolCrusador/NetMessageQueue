@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;net8.0;net10.0;net11.0</TargetFrameworks>
     <PackageId>NetMessageQueue.RabbitMQ</PackageId>
-    <Description>RabbitMQ provider for NetMessageQueue: topology management, consumer loops with reconnection, sender channel pooling and dead-letter/retry handling.</Description>
+    <Description>RabbitMQ provider for NetMessageQueue (includes the Abstractions and core assemblies): topology management, consumer loops with reconnection, sender channel pooling and dead-letter/retry handling.</Description>
     <PackageTags>rabbitmq;amqp;messaging;message-queue;dotnet;csharp</PackageTags>
   </PropertyGroup>
 
@@ -21,7 +21,42 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\NetMessageQueue\NetMessageQueue.csproj" />
+    <!-- PrivateAssets: no package dependency is generated for the core project;
+         its assembly is embedded in this package (see below) and its package
+         dependencies are declared directly on this project. -->
+    <ProjectReference Include="..\NetMessageQueue\NetMessageQueue.csproj">
+      <PrivateAssets>all</PrivateAssets>
+    </ProjectReference>
+  </ItemGroup>
+
+  <!-- Package dependencies of the embedded Abstractions + core assemblies.
+       Keep in sync with NetMessageQueue.Abstractions.csproj and NetMessageQueue.csproj. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.12" />
+    <PackageReference Include="OpenTracing" Version="0.12.1" />
+    <PackageReference Include="prometheus-net" Version="8.2.1" />
+    <PackageReference Include="Polly" Version="8.7.0" />
+    <PackageReference Include="System.Reactive" Version="7.0.0" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
+  </ItemGroup>
+
+  <!-- Bundle package: the Abstractions and core assemblies ship inside this nupkg
+       (lib/<tfm>/) instead of as separate NetMessageQueue.* packages. The referenced
+       projects are built as dependencies before pack, so their per-TFM outputs exist. -->
+  <!-- Explicit per-TFM paths (no $(TargetFramework)): pack evaluates items in the
+       cross-targeting outer build where $(TargetFramework) is empty, and the
+       referenced projects are built for every TFM before pack copies the files. -->
+  <ItemGroup>
+    <None Include="..\NetMessageQueue.Abstractions\bin\$(Configuration)\netstandard2.0\NetMessageQueue.Abstractions.dll" Pack="true" PackagePath="lib\netstandard2.0" />
+    <None Include="..\NetMessageQueue.Abstractions\bin\$(Configuration)\net8.0\NetMessageQueue.Abstractions.dll" Pack="true" PackagePath="lib\net8.0" />
+    <None Include="..\NetMessageQueue.Abstractions\bin\$(Configuration)\net10.0\NetMessageQueue.Abstractions.dll" Pack="true" PackagePath="lib\net10.0" />
+    <None Include="..\NetMessageQueue.Abstractions\bin\$(Configuration)\net11.0\NetMessageQueue.Abstractions.dll" Pack="true" PackagePath="lib\net11.0" />
+    <None Include="..\NetMessageQueue\bin\$(Configuration)\netstandard2.0\NetMessageQueue.dll" Pack="true" PackagePath="lib\netstandard2.0" />
+    <None Include="..\NetMessageQueue\bin\$(Configuration)\net8.0\NetMessageQueue.dll" Pack="true" PackagePath="lib\net8.0" />
+    <None Include="..\NetMessageQueue\bin\$(Configuration)\net10.0\NetMessageQueue.dll" Pack="true" PackagePath="lib\net10.0" />
+    <None Include="..\NetMessageQueue\bin\$(Configuration)\net11.0\NetMessageQueue.dll" Pack="true" PackagePath="lib\net11.0" />
   </ItemGroup>
 
 </Project>

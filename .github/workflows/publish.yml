@@ -1,0 +1,36 @@
+name: Publish to NuGet
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      - name: Determine version from tag
+        shell: bash
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - name: Fast tests
+        run: dotnet test NetMessageQueue.Tests/NetMessageQueue.Tests.csproj -c Release --filter "Category=Fast"
+
+      - name: Pack
+        run: dotnet pack NetMessageQueue.slnx -c Release -p:Version=${{ env.VERSION }} -o artifacts/package
+
+      - name: Push packages to NuGet
+        run: dotnet nuget push artifacts/package/*.nupkg --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Push symbol packages to NuGet
+        run: dotnet nuget push artifacts/package/*.snupkg --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
