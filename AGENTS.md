@@ -15,7 +15,7 @@ published version can never be replaced, only unlisted).
   provider is unpublished).
 - Publish = push an annotated tag `vX.Y.Z`; `.github/workflows/publish.yml`
   packs with the tag version and pushes both packages to nuget.org.
-- Authentication is **NuGet Trusted Publishing** (OIDC policy "MessageQueue":
+- Authentication is **NuGet Trusted Publishing** (OIDC policy "NetMessageQueue":
   owner `esolCrusador`, repo `NetMessageQueue`, workflow `publish.yml`, scopes
   "Push new packages and package versions", glob patterns
   `NetMessageQueue.RabbitMQ` + `NetMessageQueue.Testing`). There is no API-key
