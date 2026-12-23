@@ -130,17 +130,19 @@ namespace EsoTech.MessageQueue.Tests
         [Fact]
         public async Task Should_Send_Messages_In_Parallel()
         {
-            await _queue.SendEvents(
-                 Enumerable.Repeat(0, 100)
-                     .Select(_ => new FooMsg { Text = Guid.NewGuid().ToString("n") })
-            );
-
+            // Assign the handler before sending: messages consumed earlier would be handled by the
+            // default no-op delegate, acked, and never reach receivedMessages (timing race).
             ConcurrentBag<string> receivedMessages = new();
             _fooDelegateHandler.Handler = (m, _) =>
             {
                 receivedMessages.Add(m.Text!);
                 return Task.CompletedTask;
             };
+
+            await _queue.SendEvents(
+                 Enumerable.Repeat(0, 100)
+                     .Select(_ => new FooMsg { Text = Guid.NewGuid().ToString("n") })
+            );
 
             await MessageQueueTestContext.Wait(() => receivedMessages.Count == 100, TimeSpan.FromSeconds(20));
         }
