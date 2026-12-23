@@ -181,10 +181,12 @@ namespace NetMessageQueue.RabbitMQ.Services
         {
             await CreateTopic(channel, topicName, cancellationToken);
 
-            await channel.ExchangeDeclareAsync(subscriptionName, ExchangeType.Direct, durable: false, autoDelete: true, cancellationToken: cancellationToken);
+            await channel.ExchangeDeclareAsync(subscriptionName, ExchangeType.Direct, durable: true, autoDelete: true, cancellationToken: cancellationToken);
             await Task.WhenAll(rotingKeys.Select(rk => channel.ExchangeBindAsync(subscriptionName, topicName, rk, cancellationToken: cancellationToken)));
 
-            await channel.QueueDeclareAsync(subscriptionName, durable: false, exclusive: false, autoDelete: true,
+            // Durable (not transient): RabbitMQ 4.x rejects non-durable non-exclusive
+            // queues unless the deprecated transient_nonexcl_queues flag is enabled.
+            await channel.QueueDeclareAsync(subscriptionName, durable: true, exclusive: false, autoDelete: true,
                 arguments: new Dictionary<string, object?> { ["x-expires"] = (long)_broadcastQueueExpiration.TotalMilliseconds },
                 cancellationToken: cancellationToken);
 
@@ -218,10 +220,10 @@ namespace NetMessageQueue.RabbitMQ.Services
         {
             await CreateQueue(channel, commandExchangeName, cancellationToken);
 
-            await channel.ExchangeDeclareAsync(queueName, ExchangeType.Direct, durable: false, autoDelete: true, cancellationToken: cancellationToken);
+            await channel.ExchangeDeclareAsync(queueName, ExchangeType.Direct, durable: true, autoDelete: true, cancellationToken: cancellationToken);
             await Task.WhenAll(rotingKeys.Select(rk => channel.ExchangeBindAsync(queueName, commandExchangeName, rk, cancellationToken: cancellationToken)));
 
-            await channel.QueueDeclareAsync(queueName, durable: false, exclusive: false, autoDelete: true,
+            await channel.QueueDeclareAsync(queueName, durable: true, exclusive: false, autoDelete: true,
                 arguments: new Dictionary<string, object?> { ["x-expires"] = (long)_broadcastQueueExpiration.TotalMilliseconds },
                 cancellationToken: cancellationToken);
 

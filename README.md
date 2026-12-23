@@ -17,7 +17,7 @@ Two packages, versioned in lockstep:
 | `NetMessageQueue.Testing` | In-memory test doubles (fake message queue/consumer) for testing consumer code without a broker |
 
 ```bash
-dotnet add package NetMessageQueue.RabbitMQ --version 2.2.1
+dotnet add package NetMessageQueue.RabbitMQ --version 2.2.2
 ```
 
 Both packages target `netstandard2.0`, `net8.0`, `net10.0`, and `net11.0`.
@@ -157,7 +157,11 @@ RabbitMQ options: `Connection` (`Host`, `Port` 5672, `ManagementPort` 15672, `Us
 - Message ordering is not guaranteed.
 - Delayed publishing (`SendEvent(message, delay)`) is not supported by the RabbitMQ provider and throws `NotSupportedException`; the testing fake supports it.
 - `null` payloads are not supported.
-- The Azure Service Bus provider exists in the source repository but is not part of the 2.2.1 NuGet packages.
+- The Azure Service Bus provider exists in the source repository but is not part of the published NuGet packages.
+
+## What's new in 2.2.2
+
+RabbitMQ 4.x compatibility: broadcast subscriptions (events and commands) now declare durable queues and exchanges. RabbitMQ 4.x rejects transient (non-durable, non-exclusive) queues unless the deprecated `transient_nonexcl_queues` feature flag is enabled, which previously made broadcast subscription creation fail against RabbitMQ 4.x brokers. Cleanup semantics are unchanged (auto-delete and idle expiry still apply). Also, if a consumer loop exits before its first successful subscription, `Initialize` now faults as canceled instead of hanging.
 
 ## What's new in 2.2.1
 

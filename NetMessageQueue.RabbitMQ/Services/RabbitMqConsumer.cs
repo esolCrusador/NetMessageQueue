@@ -354,6 +354,11 @@ namespace NetMessageQueue.RabbitMQ.Services
                     parallelism?.Dispose();
                 }
             }
+
+            // If the loop exits before the first successful subscription (stop token
+            // cancelled, or retries exhausted), complete the task as canceled so that
+            // Initialize() faults instead of hanging forever.
+            subscribed.TrySetCanceled();
         }
 
         private SemaphoreSlim? CreateHandlerParallelism(MessageHandlerConfiguration? handlerConfiguration)
