@@ -17,7 +17,7 @@ Two packages, versioned in lockstep:
 | `NetMessageQueue.Testing` | In-memory test doubles (fake message queue/consumer) for testing consumer code without a broker |
 
 ```bash
-dotnet add package NetMessageQueue.RabbitMQ --version 2.2.2
+dotnet add package NetMessageQueue.RabbitMQ --version 2.2.3
 ```
 
 Both packages target `netstandard2.0`, `net8.0`, `net10.0`, and `net11.0`.
@@ -158,6 +158,10 @@ RabbitMQ options: `Connection` (`Host`, `Port` 5672, `ManagementPort` 15672, `Us
 - Delayed publishing (`SendEvent(message, delay)`) is not supported by the RabbitMQ provider and throws `NotSupportedException`; the testing fake supports it.
 - `null` payloads are not supported.
 - The Azure Service Bus provider exists in the source repository but is not part of the published NuGet packages.
+
+## What's new in 2.2.3
+
+Repository metadata now points at the renamed `NetMessageQueue` GitHub repository, and the package is published through a recreated NuGet Trusted Publishing policy for the new repo name. No functional changes.
 
 ## What's new in 2.2.2
 

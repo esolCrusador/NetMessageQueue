@@ -16,7 +16,7 @@
   <PropertyGroup>
     <!-- Lockstep versioning: every published package shares this version.
          The publish workflow overrides it from the git tag (vX.Y.Z). -->
-    <Version>2.2.2</Version>
+    <Version>2.2.3</Version>
     <Authors>Boris Sotsky (esolCrusador)</Authors>
     <Owners>esolCrusador</Owners>
     <Copyright>Boris Sotsky</Copyright>
