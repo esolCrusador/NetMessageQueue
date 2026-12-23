@@ -1,11 +1,20 @@
 name: Publish to NuGet
 
+# Fires only on a version tag, e.g. `git tag v2.2.1 && git push origin v2.2.1`.
+# The tag version overrides the csproj <Version>.
+# Authentication uses NuGet Trusted Publishing (OIDC) — no API key is stored.
+# Required nuget.org trusted-publishing policy:
+#   owner: esolCrusador, repository: MessageQueue,
+#   workflow: publish.yml, scope: "Push new packages and package versions",
+#   package globs: NetMessageQueue.RabbitMQ, NetMessageQueue.Testing
+
 on:
   push:
     tags: ['v*']
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   publish:
@@ -19,6 +28,12 @@ jobs:
             10.0.x
             11.0.x
 
+      - name: NuGet login (Trusted Publishing)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: esolCrusador
+
       - name: Determine version from tag
         shell: bash
         run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
@@ -30,7 +45,11 @@ jobs:
         run: dotnet pack NetMessageQueue.slnx -c Release -p:Version=${{ env.VERSION }} -o artifacts/package
 
       - name: Push packages to NuGet
-        run: dotnet nuget push artifacts/package/*.nupkg --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: dotnet nuget push artifacts/package/*.nupkg --api-key "${{ env.NUGET_AUTH_TOKEN }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        env:
+          NUGET_AUTH_TOKEN: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
 
       - name: Push symbol packages to NuGet
-        run: dotnet nuget push artifacts/package/*.snupkg --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: dotnet nuget push artifacts/package/*.snupkg --api-key "${{ env.NUGET_AUTH_TOKEN }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        env:
+          NUGET_AUTH_TOKEN: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
