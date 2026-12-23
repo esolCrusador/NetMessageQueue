@@ -41,7 +41,7 @@ namespace NetMessageQueue.Tests
                     .AddEventMessageHandler<FooEventHandler>();
         }
 
-        private RetryFacts(IServiceCollection services)
+        protected RetryFacts(IServiceCollection services)
         {
             ConfigureCommonServices(services);
             var serviceProvider = services.BuildServiceProvider();
@@ -108,6 +108,21 @@ namespace NetMessageQueue.Tests
             (await _subscriber.TryHandleNext()).Should().BeTrue();
             _fooDelegateHandler.Log.Should().BeEquivalentTo(new[] { new FooMsg { Text = "123" } });
             _fooHandler.Log.Should().BeEquivalentTo(new[] { new FooMsg { Text = "123" } });
+        }
+
+        [Trait("Category", "Fast")]
+        public sealed class Fast : RetryFacts
+        {
+            public Fast() : base(CreateServices())
+            {
+            }
+
+            private static IServiceCollection CreateServices()
+            {
+                var services = new ServiceCollection();
+                services.AddFakeMessageQueue();
+                return services;
+            }
         }
     }
 }

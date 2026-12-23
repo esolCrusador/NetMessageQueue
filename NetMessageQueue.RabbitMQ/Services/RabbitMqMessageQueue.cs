@@ -94,6 +94,13 @@ namespace NetMessageQueue.RabbitMQ.Services
             );
         }
 
+        private static readonly TimeSpan[] DefaultSendingRetries =
+        [
+            TimeSpan.FromMilliseconds(100),
+            TimeSpan.FromSeconds(1),
+            TimeSpan.FromSeconds(3)
+        ];
+
         private async Task PublishMessage(string destanation, object message, CancellationToken cancellationToken)
         {
             var messageType = message.GetType();
@@ -120,7 +127,7 @@ namespace NetMessageQueue.RabbitMQ.Services
             // connection drop is dead, so reusing it (or returning it to the pool and re-taking it) would
             // just fail again. Trade-off (same as Tipster): a publish that succeeded broker-side but threw
             // client-side can be duplicated; there is no publisher confirm / idempotency key here.
-            var retries = _options.SendingRetries ?? Array.Empty<TimeSpan>();
+            var retries = _options.SendingRetries ?? DefaultSendingRetries;
             for (int attempt = 0; attempt <= retries.Length; attempt++)
             {
                 ChannelsPool.ChannelLock? channelLock = null;

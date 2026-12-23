@@ -15,7 +15,11 @@ namespace NetMessageQueue.RabbitMQ
         public int MaxDeliveryCount { get; set; } = 20;
         public string? InstanceId { get; set; }
         public TimeSpan BroadcastQueueExpiration { get; set; } = TimeSpan.FromMinutes(5);
-        public TimeSpan[] SendingRetries { get; set; } = [TimeSpan.FromMilliseconds(100), TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3)];
+        // Null (the default) means "use the built-in retry delays" in the publisher.
+        // The property is intentionally not pre-initialized: ConfigurationBinder appends
+        // bound values to a pre-populated array instead of replacing it, which would make
+        // configured delays merge with (never replace) the defaults.
+        public TimeSpan[]? SendingRetries { get; set; }
     }
     public class RabbitMQConnectionConfiguration
     {

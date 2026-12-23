@@ -36,6 +36,11 @@ namespace NetMessageQueue.Testing
             }));
         }
 
+        public void AddMessage(Message message)
+        {
+            _messages.Add(_serializer.Serialize(message));
+        }
+
         public Message Take(CancellationToken cancellation)
         {
             byte[] bytes = _messages.Take(cancellation);

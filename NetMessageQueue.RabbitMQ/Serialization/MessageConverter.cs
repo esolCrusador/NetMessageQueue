@@ -17,26 +17,32 @@ namespace NetMessageQueue.RabbitMQ.Serialization
         {
             var message = new Message();
             reader.Read();
-            if (reader.TokenType != JsonTokenType.PropertyName && reader.GetString() != GetPropertyName(options, nameof(Message.PayloadTypeName)))
+            if (reader.TokenType != JsonTokenType.PropertyName || reader.GetString() != GetPropertyName(options, nameof(Message.PayloadTypeName)))
                 throw new ArgumentException("Message was not properly serialized");
             reader.Read();
             message.PayloadTypeName = reader.GetString();
 
             reader.Read();
-            if (reader.TokenType != JsonTokenType.PropertyName && reader.GetString() != GetPropertyName(options, nameof(Message.Headers)))
+            if (reader.TokenType != JsonTokenType.PropertyName || reader.GetString() != GetPropertyName(options, nameof(Message.MessageId)))
+                throw new ArgumentException("Message was not properly serialized");
+            reader.Read();
+            message.MessageId = reader.GetString();
+
+            reader.Read();
+            if (reader.TokenType != JsonTokenType.PropertyName || reader.GetString() != GetPropertyName(options, nameof(Message.Headers)))
                 throw new ArgumentException("Message was not properly serialized");
             reader.Read();
             var dictConverter = (JsonConverter<Dictionary<string, string>>)options.GetConverter(typeof(Dictionary<string, string>));
             message.Headers = dictConverter.Read(ref reader, typeof(Dictionary<string, string>), options)!;
 
             reader.Read();
-            if (reader.TokenType != JsonTokenType.PropertyName && reader.GetString() != GetPropertyName(options, nameof(Message.TimestampInTicks)))
+            if (reader.TokenType != JsonTokenType.PropertyName || reader.GetString() != GetPropertyName(options, nameof(Message.TimestampInTicks)))
                 throw new ArgumentException("Message was not properly serialized");
             reader.Read();
             message.TimestampInTicks = reader.GetInt64();
 
             reader.Read();
-            if (reader.TokenType != JsonTokenType.PropertyName && reader.GetString() != GetPropertyName(options, nameof(Message.Payload)))
+            if (reader.TokenType != JsonTokenType.PropertyName || reader.GetString() != GetPropertyName(options, nameof(Message.Payload)))
                 throw new ArgumentException("Message was not properly serialized");
             reader.Read();
             var payloadType = Type.GetType(message.PayloadTypeName!)!;
@@ -55,6 +61,7 @@ namespace NetMessageQueue.RabbitMQ.Serialization
             writer.WriteStartObject();
 
             writer.WriteString(GetPropertyName(options, nameof(Message.PayloadTypeName)), value.PayloadTypeName);
+            writer.WriteString(GetPropertyName(options, nameof(Message.MessageId)), value.MessageId);
             writer.WritePropertyName(GetPropertyName(options, nameof(Message.Headers)));
             writer.WriteRawValue(JsonSerializer.Serialize(value.Headers, options));
 

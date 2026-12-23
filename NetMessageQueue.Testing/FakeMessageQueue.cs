@@ -132,7 +132,19 @@ namespace NetMessageQueue.Testing
                 if (!handlers.Any())
                     await HandleNext(cancellationToken);
 
-                var handlerTasks = handlers.Select(h => h(msg.Payload!, cancellationToken)).ToList();
+                var handlerTasks = handlers.Select(h =>
+                {
+                    try
+                    {
+                        return h(msg.Payload!, cancellationToken);
+                    }
+                    catch (Exception ex)
+                    {
+                        // A handler that throws before returning its Task must be treated
+                        // like an asynchronously faulted one, not escape the dispatch.
+                        return Task.FromException(ex);
+                    }
+                }).ToList();
                 try
                 {
                     await Task.WhenAll(handlerTasks);
@@ -144,6 +156,9 @@ namespace NetMessageQueue.Testing
                     ).Where(kvp => kvp.HandlerTask.IsFaulted)
                     .Select(kvp => kvp.Handler)
                     .ToArray();
+                    // Requeue so the next HandleNext retries (only) the failed handlers,
+                    // mirroring redelivery in the real providers.
+                    Messages.AddMessage(msg);
                     throw;
                 }
             });
@@ -162,7 +177,19 @@ namespace NetMessageQueue.Testing
                 if (!handlers.Any())
                     return await TryHandleNext(cancellationToken);
 
-                var handlerTasks = handlers.Select(h => h(msg.Payload!, cancellationToken)).ToList();
+                var handlerTasks = handlers.Select(h =>
+                {
+                    try
+                    {
+                        return h(msg.Payload!, cancellationToken);
+                    }
+                    catch (Exception ex)
+                    {
+                        // A handler that throws before returning its Task must be treated
+                        // like an asynchronously faulted one, not escape the dispatch.
+                        return Task.FromException(ex);
+                    }
+                }).ToList();
                 try
                 {
                     await Task.WhenAll(handlerTasks);
@@ -174,7 +201,11 @@ namespace NetMessageQueue.Testing
                     ).Where(kvp => kvp.HandlerTask.IsFaulted)
                     .Select(kvp => kvp.Handler)
                     .ToArray();
-                    throw;
+                    // Requeue so the next TryHandleNext retries (only) the failed handlers,
+                    // mirroring redelivery in the real providers. Report "not handled"
+                    // instead of throwing, like a consumer nack.
+                    Messages.AddMessage(msg);
+                    return false;
                 }
 
                 return true;
