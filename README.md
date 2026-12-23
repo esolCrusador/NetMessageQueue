@@ -17,7 +17,7 @@ Two packages, versioned in lockstep:
 | `NetMessageQueue.Testing` | In-memory test doubles (fake message queue/consumer) for testing consumer code without a broker |
 
 ```bash
-dotnet add package NetMessageQueue.RabbitMQ --version 2.2.3
+dotnet add package NetMessageQueue.RabbitMQ --version 2.2.4
 ```
 
 Both packages target `netstandard2.0`, `net8.0`, `net10.0`, and `net11.0`.
@@ -150,6 +150,7 @@ RabbitMQ options: `Connection` (`Host`, `Port` 5672, `ManagementPort` 15672, `Us
 | [05-aggregated-session](https://github.com/esolCrusador/NetMessageQueue.Samples/tree/main/samples/05-aggregated-session) | `IMessageQueueSession`: accumulate, aggregate, flush once |
 | [06-session-flush-on-persist](https://github.com/esolCrusador/NetMessageQueue.Samples/tree/main/samples/06-session-flush-on-persist) | Flush-on-commit: publish atomically with persistence |
 | [07-testing-with-fakes](https://github.com/esolCrusador/NetMessageQueue.Samples/tree/main/samples/07-testing-with-fakes) | Testing the same handler through the in-memory fake |
+| [08-webshop-reporting](https://github.com/esolCrusador/NetMessageQueue.Samples/tree/main/samples/08-webshop-reporting) | ASP.NET Core shop: orders publish events, a reporting service aggregates them with a session into a report |
 
 ## Limitations
 
@@ -158,6 +159,10 @@ RabbitMQ options: `Connection` (`Host`, `Port` 5672, `ManagementPort` 15672, `Us
 - Delayed publishing (`SendEvent(message, delay)`) is not supported by the RabbitMQ provider and throws `NotSupportedException`; the testing fake supports it.
 - `null` payloads are not supported.
 - The Azure Service Bus provider exists in the source repository but is not part of the published NuGet packages.
+
+## What's new in 2.2.4
+
+Documentation only: the sample table above now includes sample 08 (ASP.NET Core webshop reporting). No functional changes.
 
 ## What's new in 2.2.3
 
