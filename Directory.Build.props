@@ -21,7 +21,7 @@
     <Owners>esolCrusador</Owners>
     <Copyright>Boris Sotsky</Copyright>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <RepositoryUrl>https://github.com/esolCrusador/MessageQueue</RepositoryUrl>
+    <RepositoryUrl>https://github.com/esolCrusador/NetMessageQueue</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>messaging;message-queue;dotnet;csharp</PackageTags>

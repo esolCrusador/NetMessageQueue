@@ -1,7 +1,7 @@
 # NetMessageQueue — agent notes
 
 This repo owns versioning and history for NetMessageQueue. The samples repo
-(esolCrusador/MessageQueue.Samples) only consumes published packages — never
+(esolCrusador/NetMessageQueue.Samples) only consumes published packages — never
 let it bump its pinned version before the package is live on nuget.org (a
 published version can never be replaced, only unlisted).
 
@@ -16,7 +16,7 @@ published version can never be replaced, only unlisted).
 - Publish = push an annotated tag `vX.Y.Z`; `.github/workflows/publish.yml`
   packs with the tag version and pushes both packages to nuget.org.
 - Authentication is **NuGet Trusted Publishing** (OIDC policy "MessageQueue":
-  owner `esolCrusador`, repo `MessageQueue`, workflow `publish.yml`, scopes
+  owner `esolCrusador`, repo `NetMessageQueue`, workflow `publish.yml`, scopes
   "Push new packages and package versions", glob patterns
   `NetMessageQueue.RabbitMQ` + `NetMessageQueue.Testing`). There is no API-key
   secret — do not reintroduce `NUGET_API_KEY`.

@@ -74,7 +74,7 @@ public sealed class OrderCreatedHandler : IEventMessageHandler<OrderCreated>
 }
 ```
 
-**Working example:** [MessageQueue.Samples/tree/main/samples/01-minimal-rabbitmq](https://github.com/esolCrusador/MessageQueue.Samples/tree/main/samples/01-minimal-rabbitmq)
+**Working example:** [NetMessageQueue.Samples/tree/main/samples/01-minimal-rabbitmq](https://github.com/esolCrusador/NetMessageQueue.Samples/tree/main/samples/01-minimal-rabbitmq)
 
 ## Events, commands, broadcast, and subscriptions
 
@@ -85,7 +85,7 @@ public sealed class OrderCreatedHandler : IEventMessageHandler<OrderCreated>
 
 Consumers dispatch by exact payload type: every handler registered for that type is invoked.
 
-**Working example:** [MessageQueue.Samples/tree/main/samples/02-handler-dispatch](https://github.com/esolCrusador/MessageQueue.Samples/tree/main/samples/02-handler-dispatch), [MessageQueue.Samples/tree/main/samples/04-broadcast](https://github.com/esolCrusador/MessageQueue.Samples/tree/main/samples/04-broadcast)
+**Working example:** [NetMessageQueue.Samples/tree/main/samples/02-handler-dispatch](https://github.com/esolCrusador/NetMessageQueue.Samples/tree/main/samples/02-handler-dispatch), [NetMessageQueue.Samples/tree/main/samples/04-broadcast](https://github.com/esolCrusador/NetMessageQueue.Samples/tree/main/samples/04-broadcast)
 
 ## Failures, retries, and dead letters
 
@@ -93,7 +93,7 @@ Publishers retry failed sends with configurable delays (`RabbitMQConfiguration.S
 
 Because RabbitMQ redelivers the whole message, **all** handlers for the type run again on redelivery (the testing fake, like the Azure provider in the source repo, retries only the handlers that failed). Delivery is **at-least-once**: a publish that succeeded broker-side but failed client-side may be duplicated, so handlers should be idempotent.
 
-**Working example:** [MessageQueue.Samples/tree/main/samples/03-failure-retry-deadletter](https://github.com/esolCrusador/MessageQueue.Samples/tree/main/samples/03-failure-retry-deadletter)
+**Working example:** [NetMessageQueue.Samples/tree/main/samples/03-failure-retry-deadletter](https://github.com/esolCrusador/NetMessageQueue.Samples/tree/main/samples/03-failure-retry-deadletter)
 
 ## Aggregated events (sessions)
 
@@ -114,7 +114,7 @@ session.SendEvent(new PlannedEvent("published"));
 await session.FlushMessages(); // one aggregated publish; dispose also flushes
 ```
 
-**Working example:** [MessageQueue.Samples/tree/main/samples/05-aggregated-session](https://github.com/esolCrusador/MessageQueue.Samples/tree/main/samples/05-aggregated-session), [MessageQueue.Samples/tree/main/samples/06-session-flush-on-persist](https://github.com/esolCrusador/MessageQueue.Samples/tree/main/samples/06-session-flush-on-persist)
+**Working example:** [NetMessageQueue.Samples/tree/main/samples/05-aggregated-session](https://github.com/esolCrusador/NetMessageQueue.Samples/tree/main/samples/05-aggregated-session), [NetMessageQueue.Samples/tree/main/samples/06-session-flush-on-persist](https://github.com/esolCrusador/NetMessageQueue.Samples/tree/main/samples/06-session-flush-on-persist)
 
 ## Testing without a broker
 
@@ -131,7 +131,7 @@ await fake.SendEvent(new OrderCreated("123"));
 await fake.HandleNext();          // or TryHandleNext() / HandleAll()
 ```
 
-**Working example:** [MessageQueue.Samples/tree/main/samples/07-testing-with-fakes](https://github.com/esolCrusador/MessageQueue.Samples/tree/main/samples/07-testing-with-fakes)
+**Working example:** [NetMessageQueue.Samples/tree/main/samples/07-testing-with-fakes](https://github.com/esolCrusador/NetMessageQueue.Samples/tree/main/samples/07-testing-with-fakes)
 
 ## Configuration
 
@@ -143,13 +143,13 @@ RabbitMQ options: `Connection` (`Host`, `Port` 5672, `ManagementPort` 15672, `Us
 
 | Sample | What it shows |
 |---|---|
-| [01-minimal-rabbitmq](https://github.com/esolCrusador/MessageQueue.Samples/tree/main/samples/01-minimal-rabbitmq) | Send/handle an event and a command on a real broker |
-| [02-handler-dispatch](https://github.com/esolCrusador/MessageQueue.Samples/tree/main/samples/02-handler-dispatch) | Event fan-out vs single-handler commands, `[Subscription]` naming |
-| [03-failure-retry-deadletter](https://github.com/esolCrusador/MessageQueue.Samples/tree/main/samples/03-failure-retry-deadletter) | Handler failure, redelivery, dead-lettering |
-| [04-broadcast](https://github.com/esolCrusador/MessageQueue.Samples/tree/main/samples/04-broadcast) | `[Broadcast]` commands reaching every instance |
-| [05-aggregated-session](https://github.com/esolCrusador/MessageQueue.Samples/tree/main/samples/05-aggregated-session) | `IMessageQueueSession`: accumulate, aggregate, flush once |
-| [06-session-flush-on-persist](https://github.com/esolCrusador/MessageQueue.Samples/tree/main/samples/06-session-flush-on-persist) | Flush-on-commit: publish atomically with persistence |
-| [07-testing-with-fakes](https://github.com/esolCrusador/MessageQueue.Samples/tree/main/samples/07-testing-with-fakes) | Testing the same handler through the in-memory fake |
+| [01-minimal-rabbitmq](https://github.com/esolCrusador/NetMessageQueue.Samples/tree/main/samples/01-minimal-rabbitmq) | Send/handle an event and a command on a real broker |
+| [02-handler-dispatch](https://github.com/esolCrusador/NetMessageQueue.Samples/tree/main/samples/02-handler-dispatch) | Event fan-out vs single-handler commands, `[Subscription]` naming |
+| [03-failure-retry-deadletter](https://github.com/esolCrusador/NetMessageQueue.Samples/tree/main/samples/03-failure-retry-deadletter) | Handler failure, redelivery, dead-lettering |
+| [04-broadcast](https://github.com/esolCrusador/NetMessageQueue.Samples/tree/main/samples/04-broadcast) | `[Broadcast]` commands reaching every instance |
+| [05-aggregated-session](https://github.com/esolCrusador/NetMessageQueue.Samples/tree/main/samples/05-aggregated-session) | `IMessageQueueSession`: accumulate, aggregate, flush once |
+| [06-session-flush-on-persist](https://github.com/esolCrusador/NetMessageQueue.Samples/tree/main/samples/06-session-flush-on-persist) | Flush-on-commit: publish atomically with persistence |
+| [07-testing-with-fakes](https://github.com/esolCrusador/NetMessageQueue.Samples/tree/main/samples/07-testing-with-fakes) | Testing the same handler through the in-memory fake |
 
 ## Limitations
 
