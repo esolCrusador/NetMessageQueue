@@ -14,8 +14,9 @@ published version can never be replaced, only unlisted).
   `NetMessageQueue.AzureServiceBus` (the Azure Service Bus provider; depends
   on the bundle). The Core and Abstractions projects are `IsPackable=false`
   (source-only; their assemblies ship inside the bundle).
-- Publish = push an annotated tag `vX.Y.Z`; `.github/workflows/publish.yml`
-  packs with the tag version and pushes both packages to nuget.org.
+- Publish = run `.github/workflows/publish.yml` manually (workflow_dispatch
+  with a package picker: bundle / Testing / AzureServiceBus / All); versions
+  are lockstep via `Directory.Build.props` (optional dispatch override).
 - Authentication is **NuGet Trusted Publishing** (OIDC policy "NetMessageQueue":
   owner `esolCrusador`, repo `NetMessageQueue`, workflow `publish.yml`, scopes
   "Push new packages and package versions", glob patterns
