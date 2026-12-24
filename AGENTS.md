@@ -7,18 +7,20 @@ published version can never be replaced, only unlisted).
 
 ## Publishing
 
-- Exactly two packages are published, in lockstep version:
+- Exactly three packages are published, in lockstep version:
   `NetMessageQueue.RabbitMQ` (bundle containing the Abstractions, Core and
-  RabbitMQ assemblies, for netstandard2.0/net8.0/net10.0/net11.0) and
-  `NetMessageQueue.Testing` (depends on the bundle). The Core, Abstractions and
-  AzureServiceBus projects are `IsPackable=false` (source-only; the Azure
-  provider is unpublished).
+  RabbitMQ assemblies, for netstandard2.0/net8.0/net10.0/net11.0),
+  `NetMessageQueue.Testing` (depends on the bundle) and
+  `NetMessageQueue.AzureServiceBus` (the Azure Service Bus provider; depends
+  on the bundle). The Core and Abstractions projects are `IsPackable=false`
+  (source-only; their assemblies ship inside the bundle).
 - Publish = push an annotated tag `vX.Y.Z`; `.github/workflows/publish.yml`
   packs with the tag version and pushes both packages to nuget.org.
 - Authentication is **NuGet Trusted Publishing** (OIDC policy "NetMessageQueue":
   owner `esolCrusador`, repo `NetMessageQueue`, workflow `publish.yml`, scopes
   "Push new packages and package versions", glob patterns
-  `NetMessageQueue.RabbitMQ` + `NetMessageQueue.Testing`). There is no API-key
+  `NetMessageQueue.RabbitMQ` + `NetMessageQueue.Testing` +
+  `NetMessageQueue.AzureServiceBus`). There is no API-key
   secret — do not reintroduce `NUGET_API_KEY`.
 - The bundle embeds the Abstractions/Core assemblies via explicit per-TFM
   `<None Pack="true">` items in `NetMessageQueue.RabbitMQ.csproj`, and declares

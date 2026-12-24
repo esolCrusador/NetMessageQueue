@@ -9,15 +9,16 @@ await queue.SendCommand(new PlaceOrder("123", 2)); // delivered to a single hand
 
 ## Install
 
-Two packages, versioned in lockstep:
+Three packages, versioned in lockstep:
 
 | Package | What it is |
 |---|---|
 | `NetMessageQueue.RabbitMQ` | The library: abstractions (`IMessageQueue`, handler interfaces, attributes, sessions), core runtime, and the RabbitMQ provider — all in one package |
 | `NetMessageQueue.Testing` | In-memory test doubles (fake message queue/consumer) for testing consumer code without a broker |
+| `NetMessageQueue.AzureServiceBus` | Azure Service Bus provider (depends on the bundle package for the core assemblies) |
 
 ```bash
-dotnet add package NetMessageQueue.RabbitMQ --version 2.2.4
+dotnet add package NetMessageQueue.RabbitMQ --version 2.2.5
 ```
 
 Both packages target `netstandard2.0`, `net8.0`, `net10.0`, and `net11.0`.
@@ -158,7 +159,11 @@ RabbitMQ options: `Connection` (`Host`, `Port` 5672, `ManagementPort` 15672, `Us
 - Message ordering is not guaranteed.
 - Delayed publishing (`SendEvent(message, delay)`) is not supported by the RabbitMQ provider and throws `NotSupportedException`; the testing fake supports it.
 - `null` payloads are not supported.
-- The Azure Service Bus provider exists in the source repository but is not part of the published NuGet packages.
+- The Azure Service Bus provider ships as the separate `NetMessageQueue.AzureServiceBus` package (it depends on the bundle package rather than being embedded in it).
+
+## What's new in 2.2.5
+
+The Azure Service Bus provider is now published as the third package, `NetMessageQueue.AzureServiceBus`, versioned in lockstep with the bundle and Testing packages. It depends on the `NetMessageQueue.RabbitMQ` bundle for the core assemblies and brings its own `Azure.Messaging.ServiceBus` dependency. No functional changes to the existing packages.
 
 ## What's new in 2.2.4
 

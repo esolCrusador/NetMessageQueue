@@ -4,9 +4,10 @@ name: Publish to NuGet
 # The tag version overrides the csproj <Version>.
 # Authentication uses NuGet Trusted Publishing (OIDC) — no API key is stored.
 # Required nuget.org trusted-publishing policy:
-#   owner: esolCrusador, repository: MessageQueue,
+#   owner: esolCrusador, repository: NetMessageQueue,
 #   workflow: publish.yml, scope: "Push new packages and package versions",
-#   package globs: NetMessageQueue.RabbitMQ, NetMessageQueue.Testing
+#   package globs: NetMessageQueue.RabbitMQ, NetMessageQueue.Testing,
+#   NetMessageQueue.AzureServiceBus
 
 on:
   push:
