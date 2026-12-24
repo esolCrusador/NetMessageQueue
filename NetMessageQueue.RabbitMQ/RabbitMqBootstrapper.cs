@@ -6,7 +6,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using System;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace NetMessageQueue.RabbitMQ
 {
@@ -35,7 +34,7 @@ namespace NetMessageQueue.RabbitMQ
             services.AddSingleton<HashFunction>();
             services.AddSingleton<RabbitMqQueueFactory>();
 
-            services.AddSingleton<IMessageConsumer, RabbitMqConsumer>();
+            services.TryAddSingleton<IMessageConsumer, RabbitMqConsumer>();
             services.AddSingleton<RabbitMqMessageQueue>();
             services.TryAddSingleton<IMessageQueue>(sp => sp.GetRequiredService<RabbitMqMessageQueue>());
         }
