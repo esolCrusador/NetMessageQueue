@@ -4,6 +4,7 @@ using NetMessageQueue.RabbitMQ.Serialization;
 using NetMessageQueue.RabbitMQ.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using System;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 

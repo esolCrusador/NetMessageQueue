@@ -18,7 +18,7 @@ Three packages, versioned in lockstep:
 | `NetMessageQueue.AzureServiceBus` | Azure Service Bus provider (depends on the bundle package for the core assemblies) |
 
 ```bash
-dotnet add package NetMessageQueue.RabbitMQ --version 2.2.5
+dotnet add package NetMessageQueue.RabbitMQ --version 2.2.6
 ```
 
 Both packages target `netstandard2.0`, `net8.0`, `net10.0`, and `net11.0`.
@@ -160,6 +160,10 @@ RabbitMQ options: `Connection` (`Host`, `Port` 5672, `ManagementPort` 15672, `Us
 - Delayed publishing (`SendEvent(message, delay)`) is not supported by the RabbitMQ provider and throws `NotSupportedException`; the testing fake supports it.
 - `null` payloads are not supported.
 - The Azure Service Bus provider ships as the separate `NetMessageQueue.AzureServiceBus` package (it depends on the bundle package rather than being embedded in it).
+
+## What's new in 2.2.6
+
+`AddRabbitMq` now registers `IMessageQueue` with `TryAddSingleton` (mirroring the Azure provider): if you pre-register an `IMessageQueue` — for example the testing fake — your registration wins and publishing goes to it instead of the RabbitMQ sender. The consumer and client registrations are unchanged. No behavior change when nothing is pre-registered.
 
 ## What's new in 2.2.5
 
