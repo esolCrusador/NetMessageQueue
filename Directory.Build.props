@@ -10,13 +10,16 @@
          instead of widening suppressions. -->
     <NoWarn>$(NoWarn);1591;1712;8600;8601;8602;8603;8604;8605;8606;8607;8608;8609;8610;8611;8612;8613;8614;8615;8616;8617;8618;8619;8620;8621;8622;8623;8624;8625</NoWarn>
     <Deterministic>true</Deterministic>
+    <!-- PDB is embedded in the assembly; SourceLink (Microsoft.SourceLink.GitHub below)
+         still maps sources to GitHub for debuggers. No separate .snupkg is produced. -->
+    <DebugType>embedded</DebugType>
     <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
   </PropertyGroup>
 
   <PropertyGroup>
     <!-- Lockstep versioning: every published package shares this version.
          The publish workflow overrides it from the git tag (vX.Y.Z). -->
-    <Version>2.2.7</Version>
+    <Version>2.3.0</Version>
     <Authors>Boris Sotsky (esolCrusador)</Authors>
     <Owners>esolCrusador</Owners>
     <Copyright>Boris Sotsky</Copyright>
@@ -25,11 +28,6 @@
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>messaging;message-queue;dotnet;csharp</PackageTags>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(IsPackable)' != 'false'">
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(IsPackable)' != 'false'">

@@ -100,7 +100,3 @@ jobs:
         env:
           NUGET_AUTH_TOKEN: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
 
-      - name: Push symbol packages to nuget.org
-        run: dotnet nuget push artifacts/pack/*.snupkg --api-key "${{ env.NUGET_AUTH_TOKEN }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
-        env:
-          NUGET_AUTH_TOKEN: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
